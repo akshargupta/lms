@@ -1,0 +1,49 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../../../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const modules = await getCollection('modules');
+  return modules.map((m) => {
+    const parts = m.id.split('/');
+    return {
+      params: { course: parts[0], module: parts[2] },
+      props: { module: m },
+    };
+  });
+}
+
+const { module } = Astro.props;
+const [courseSlug, , moduleSlug] = module.id.split('/');
+const course = await getEntry('courses', `${courseSlug}/course`);
+
+const pages = await Promise.all(
+  module.data.pages.map(async (slug: string) => {
+    const entry = await getEntry(
+      'pages',
+      `${courseSlug}/modules/${moduleSlug}/pages/${slug}`
+    );
+    return entry ? { slug, title: entry.data.title } : null;
+  })
+);
+const pagesList = pages.filter((p): p is NonNullable<typeof p> => p !== null);
+---
+
+<Base title={module.data.title}>
+  <div class="crumbs">
+    <a href="/">Courses</a> / <a href={`/courses/${courseSlug}/`}>{course?.data.title ?? courseSlug}</a>
+  </div>
+  <h1>{module.data.title}</h1>
+  {module.data.description && <p class="description">{module.data.description}</p>}
+
+  <h2>Pages</h2>
+  <ul class="nav-list">
+    {
+      pagesList.map((p) => (
+        <li>
+          <a href={`/courses/${courseSlug}/${moduleSlug}/${p.slug}/`}>{p.title}</a>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

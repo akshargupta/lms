@@ -1,0 +1,43 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const courses = await getCollection('courses');
+  return courses.map((c) => ({
+    params: { course: c.id.split('/')[0] },
+    props: { course: c },
+  }));
+}
+
+const { course } = Astro.props;
+const courseSlug = course.id.split('/')[0];
+
+const modules = await Promise.all(
+  course.data.modules.map(async (slug: string) => {
+    const entry = await getEntry('modules', `${courseSlug}/modules/${slug}/module`);
+    return entry ? { slug, ...entry.data } : null;
+  })
+);
+const modulesList = modules.filter((m): m is NonNullable<typeof m> => m !== null);
+---
+
+<Base title={course.data.title}>
+  <div class="crumbs"><a href="/">Courses</a></div>
+  <h1>{course.data.title}</h1>
+  {course.data.description && <p class="description">{course.data.description}</p>}
+
+  <h2>Modules</h2>
+  <ul class="nav-list">
+    {
+      modulesList.map((m) => (
+        <li>
+          <a href={`/courses/${courseSlug}/${m.slug}/`}>
+            <strong>{m.title}</strong>
+            {m.description && <div class="description">{m.description}</div>}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

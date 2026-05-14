@@ -1,0 +1,4 @@
+title: Welcome to the LMS
+description: A tiny course that explains how this LMS itself is structured.
+modules:
+  - 01-basics

@@ -1,0 +1,24 @@
+---
+import type { Atom } from '../content.config';
+import TextAtom from './atoms/TextAtom.astro';
+import ImageAtom from './atoms/ImageAtom.astro';
+import QuizAtom from './atoms/QuizAtom.astro';
+
+interface Props {
+  atom: Atom;
+}
+const { atom } = Astro.props;
+---
+
+{atom.type === 'text' && <TextAtom content={atom.content} />}
+{atom.type === 'image' && <ImageAtom src={atom.src} alt={atom.alt} caption={atom.caption} />}
+{
+  atom.type === 'quiz' && (
+    <QuizAtom
+      question={atom.question}
+      choices={atom.choices}
+      correct={atom.correct}
+      explanation={atom.explanation}
+    />
+  )
+}

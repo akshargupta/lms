@@ -1,0 +1,57 @@
+---
+interface Props {
+  question: string;
+  choices: string[];
+  correct: number;
+  explanation?: string;
+}
+const { question, choices, correct, explanation } = Astro.props;
+---
+
+<div
+  class="atom quiz"
+  data-correct={String(correct)}
+  data-explanation={explanation ?? ''}
+>
+  <h3>{question}</h3>
+  <ul>
+    {
+      choices.map((choice, i) => (
+        <li>
+          <button type="button" data-idx={i}>
+            {choice}
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="quiz-feedback" hidden></p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.quiz').forEach((quiz) => {
+    const correct = Number(quiz.dataset.correct);
+    const explanation = quiz.dataset.explanation ?? '';
+    const feedback = quiz.querySelector<HTMLElement>('.quiz-feedback')!;
+    const buttons = quiz.querySelectorAll<HTMLButtonElement>('button[data-idx]');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.idx);
+        const isCorrect = idx === correct;
+
+        buttons.forEach((b) => {
+          b.disabled = true;
+          b.classList.remove('correct', 'incorrect');
+        });
+        btn.classList.add(isCorrect ? 'correct' : 'incorrect');
+
+        feedback.hidden = false;
+        feedback.classList.remove('correct', 'incorrect');
+        feedback.classList.add(isCorrect ? 'correct' : 'incorrect');
+        const prefix = isCorrect ? 'Correct.' : 'Not quite.';
+        feedback.textContent = explanation ? `${prefix} ${explanation}` : prefix;
+      });
+    });
+  });
+</script>

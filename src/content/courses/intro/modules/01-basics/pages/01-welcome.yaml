@@ -1,0 +1,12 @@
+title: How this LMS is built
+atoms:
+  - type: text
+    content: |
+      A **course** is a collection of **modules**.
+      A module is a collection of **pages**.
+      A page is a collection of **atoms** — the smallest units of content.
+  - type: text
+    content: |
+      Today there are three atom types: `text`, `image`, and `quiz`.
+      Adding a new type means three things: a Zod variant, a renderer component,
+      and a line in the dispatcher. Nothing else.

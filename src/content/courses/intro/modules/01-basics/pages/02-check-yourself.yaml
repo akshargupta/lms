@@ -1,0 +1,13 @@
+title: Check yourself
+atoms:
+  - type: text
+    content: A quick quiz to confirm the model stuck.
+  - type: quiz
+    question: What is the smallest unit of content in this LMS?
+    choices:
+      - A module
+      - A page
+      - An atom
+      - A course
+    correct: 2
+    explanation: Atoms (text, image, quiz, ...) are the leaves of the content tree.

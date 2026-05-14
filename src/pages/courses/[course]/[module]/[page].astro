@@ -1,0 +1,58 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../../../../layouts/Base.astro';
+import AtomRenderer from '../../../../components/AtomRenderer.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages.map((p) => {
+    const parts = p.id.split('/');
+    return {
+      params: { course: parts[0], module: parts[2], page: parts[4] },
+      props: { page: p },
+    };
+  });
+}
+
+const { page } = Astro.props;
+const [courseSlug, , moduleSlug, , pageSlug] = page.id.split('/');
+
+const course = await getEntry('courses', `${courseSlug}/course`);
+const module = await getEntry(
+  'modules',
+  `${courseSlug}/modules/${moduleSlug}/module`
+);
+
+const pageOrder = module?.data.pages ?? [];
+const idx = pageOrder.indexOf(pageSlug);
+const prev = idx > 0 ? pageOrder[idx - 1] : null;
+const next = idx >= 0 && idx < pageOrder.length - 1 ? pageOrder[idx + 1] : null;
+---
+
+<Base title={page.data.title}>
+  <div class="crumbs">
+    <a href="/">Courses</a> /
+    <a href={`/courses/${courseSlug}/`}>{course?.data.title ?? courseSlug}</a> /
+    <a href={`/courses/${courseSlug}/${moduleSlug}/`}>{module?.data.title ?? moduleSlug}</a>
+  </div>
+  <h1>{page.data.title}</h1>
+
+  {page.data.atoms.map((atom) => <AtomRenderer atom={atom} />)}
+
+  <nav class="page-nav">
+    {
+      prev ? (
+        <a href={`/courses/${courseSlug}/${moduleSlug}/${prev}/`}>← Previous</a>
+      ) : (
+        <span />
+      )
+    }
+    {
+      next ? (
+        <a href={`/courses/${courseSlug}/${moduleSlug}/${next}/`}>Next →</a>
+      ) : (
+        <span />
+      )
+    }
+  </nav>
+</Base>

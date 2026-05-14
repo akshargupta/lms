@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const courses = await getCollection('courses');
+const items = courses
+  .map((c) => ({ slug: c.id.split('/')[0], ...c.data }))
+  .sort((a, b) => a.slug.localeCompare(b.slug));
+---
+
+<Base title="Courses">
+  <h1>Courses</h1>
+  {items.length === 0 && <p class="description">No courses yet.</p>}
+  <ul class="nav-list">
+    {
+      items.map((c) => (
+        <li>
+          <a href={`/courses/${c.slug}/`}>
+            <strong>{c.title}</strong>
+            {c.description && <div class="description">{c.description}</div>}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Base>
